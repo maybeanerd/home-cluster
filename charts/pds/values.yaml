@@ -1,8 +1,13 @@
 pdsAccountDomain: "bumsco.de"
 pdsAccounts:
+# users
   - maybeanerd
-  - atcr-pull
   - liz
+# service accounts
+  - atcr-pull
+# colibri spaces
+  - clbr-hbb
+  - clbr-bumscode
 
 app-template:
   controllers:
