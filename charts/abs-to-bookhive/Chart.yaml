@@ -3,7 +3,7 @@ apiVersion: v2
 name: abs-to-bookhive
 description: Syncs Audiobookshelf listening progress into BookHive
 type: application
-version: 0.1.0
+version: 0.1.1
 home: https://tangled.org/maybeanerd.com/abs-to-bookhive
 maintainers:
   - name: sebastian
@@ -11,4 +11,4 @@ maintainers:
 dependencies:
   - name: app-template
     repository: https://bjw-s-labs.github.io/helm-charts
-    version: 5.3.0
+    version: 5.4.0
