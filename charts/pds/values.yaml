@@ -3,6 +3,7 @@ pdsAccounts:
 # users
   - maybeanerd
   - liz
+  - nico
 # service accounts
   - atcr-pull
 # colibri spaces
