@@ -73,7 +73,16 @@ nodeSelector: {}
 
 tolerations: []
 
-affinity: {}
+affinity:
+  # The Matter server only listens on localhost, prefer its node
+  podAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        podAffinityTerm:
+          topologyKey: kubernetes.io/hostname
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: matter
 
 persistence:
   enabled: true
@@ -93,3 +102,65 @@ persistence:
   additionalMounts:
     - name: usb-zigbee
       mountPath: /dev/ttyUSB0
+
+# Matter server (Matter.js), rendered by the app-template subchart.
+# Enable the Matter integration in Home Assistant with ws://127.0.0.1:5580/ws
+matter:
+  global:
+    nameOverride: matter
+  controllers:
+    main:
+      strategy: Recreate
+      containers:
+        main:
+          image:
+            repository: ghcr.io/matter-js/matterjs-server
+            tag: 1.6.1
+            pullPolicy: IfNotPresent
+          env:
+            STORAGE_PATH: /data
+            # The WebSocket API has no auth, bind it to the node only
+            LISTEN_ADDRESS: 127.0.0.1
+            # Set to the node's LAN interface (e.g. eth0) when mDNS picks a CNI bridge
+            PRIMARY_INTERFACE: null
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+          probes:
+            # The image's healthcheck script follows LISTEN_ADDRESS
+            # First start may migrate an existing Python server database, be patient
+            startup:
+              enabled: true
+              command: ["/usr/local/bin/healthcheck.sh"]
+              spec:
+                periodSeconds: 10
+                failureThreshold: 60
+            liveness:
+              enabled: true
+              command: ["/usr/local/bin/healthcheck.sh"]
+
+  # mDNS discovery and IPv6 multicast do not work from a pod network namespace
+  defaultPodOptions:
+    hostNetwork: true
+    dnsPolicy: ClusterFirstWithHostNet
+    # The image runs as uid 1000 and must write its fabric data
+    securityContext:
+      fsGroup: 1000
+    # Home Assistant reaches the server on localhost, so it must share the node
+    affinity:
+      podAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          - topologyKey: kubernetes.io/hostname
+            labelSelector:
+              matchLabels:
+                app.kubernetes.io/name: home-assistant
+
+  persistence:
+    data:
+      type: persistentVolumeClaim
+      accessMode: ReadWriteOnce
+      storageClass: longhorn
+      size: 1Gi
+      globalMounts:
+        - path: /data
