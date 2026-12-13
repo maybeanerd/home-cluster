@@ -3,9 +3,12 @@ Based on this https://docs.turingpi.com/docs/turing-pi2-kubernetes-installation
 ## Install on main node (cube01):
     
 ```bash
-curl -sfL https://get.k3s.io | INSTALL_K3S_VERSION="v1.31.5+k3s1" sh -s - server --cluster-init --write-kubeconfig-mode "644" --disable "servicelb" --disable "traefik" --disable "local-storage" --disable-cloud-controller --node-ip "192.168.1.102" --etcd-arg "force-new-cluster=true" --token "SECRET"
+curl -sfL https://get.k3s.io | INSTALL_K3S_VERSION="v1.31.5+k3s1" sh -s - server --cluster-init --write-kubeconfig-mode "644" --disable "servicelb" --disable "traefik" --disable "local-storage" --disable-cloud-controller --token "SECRET"
 ```
-## Install on other nodes (cube01, cube03, cube04):
+
+> `cube01` must resolve on every node (router DNS or `/etc/hosts`). Server nodes need a fixed IP (DHCP reservation); embedded etcd pins the server IP. If it changes, see [ip-change-recovery.md](ip-change-recovery.md).
+
+## Install on other nodes (cube03, cube04):
     
 ```bash
 curl -sfL https://get.k3s.io | INSTALL_K3S_VERSION="v1.31.5+k3s1" K3S_TOKEN=SECRET sh -s - agent \
