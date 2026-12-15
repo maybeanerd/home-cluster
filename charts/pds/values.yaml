@@ -11,6 +11,7 @@ pdsAccounts:
 # colibri spaces
   - clbr-hbb
   - clbr-bumscode
+  - clbr-brozeit
 
 app-template:
   controllers:
