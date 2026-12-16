@@ -17,3 +17,7 @@ dependencies:
     repository: https://bjw-s-labs.github.io/helm-charts
     version: 5.4.0
     alias: matter
+  - name: app-template
+    repository: https://bjw-s-labs.github.io/helm-charts
+    version: 5.4.0
+    alias: otbr
