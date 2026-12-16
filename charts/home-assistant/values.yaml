@@ -182,7 +182,7 @@ otbr:
             pullPolicy: IfNotPresent
           env:
             # Serial path is stable; Akri injects the matching /dev/ttyUSB* node
-            OT_RCP_DEVICE: "spinel+hdlc+uart:///dev/serial/by-id/usb-SONOFF_SONOFF_Dongle_Plus_MG24_0aa84f780075f0119159aa2f1045c30f-if00-port0?uart-baudrate=460800"
+            OT_RCP_DEVICE: "spinel+hdlc+uart:///dev/serial/by-id/usb-SONOFF_SONOFF_Dongle_Plus_MG24_0aa84f780075f0119159aa2f1045c30f-if00-port0?uart-baudrate=115200"
             OT_INFRA_IF: "eth0"
             OT_THREAD_IF: "wpan0"
             # REST and web UI are unauthenticated, bind them to the node only
