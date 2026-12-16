@@ -7,6 +7,7 @@ spec:
   discoveryHandler:
     discoveryDetails: |
       groupRecursive: true # Recommended unless using very exact udev rules
+      # Sonoff Dongle Plus-P (CP210x), matched by serial
       udevRules:
-        - ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea60"
+        - ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea60", ATTRS{serial}=="ea42a5cd57afed11b9c9334e71c9e8b5"
     name: udev

@@ -1,0 +1,13 @@
+apiVersion: akri.sh/v0
+kind: Configuration
+metadata:
+  name: threads-dongle
+spec:
+  capacity: 1
+  discoveryHandler:
+    discoveryDetails: |
+      groupRecursive: true # Recommended unless using very exact udev rules
+      # New Sonoff Dongle Plus MG24 (CP210x), matched by serial
+      udevRules:
+        - ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea60", ATTRS{serial}=="0aa84f780075f0119159aa2f1045c30f"
+    name: udev
