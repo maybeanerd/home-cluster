@@ -26,11 +26,21 @@ The server runs with host networking (mDNS, IPv6 multicast) and needs an
 IPv6-enabled node. Matter runs as an `app-template` subchart, see `matter:` in
 values.yaml.
 
+## USB dongles
+
+On cube04, disable ModemManager so it does not probe/reset the dongles:
+
+```bash
+sudo systemctl disable --now ModemManager
+sudo systemctl mask ModemManager
+```
+
+Also confirm `/dev/net/tun` exists (else `sudo modprobe tun` and persist in
+`/etc/modules-load.d/tun.conf`).
+
 ## Thread
 
-The MG24 dongle must be flashed with Sonoff's OpenThread RCP firmware (460800
-baud, hardware flow control disabled) and exposed by Akri as `threads-dongle`.
-OTBR owns the RCP; the Matter server and HA's Thread integration use OTBR's
+OTBR owns the MG24 RCP; the Matter server and HA's Thread integration use OTBR's
 border routing rather than talking to the dongle directly.
 
 The node also needs IPv6 forwarding and router advertisements on `eth0`:
@@ -50,3 +60,10 @@ If auto-discovery does not add the integration, choose Settings > Devices &
 Services > Add Integration > OpenThread Border Router and use
 `http://localhost:8081`. OTBR runs as an `app-template` subchart, see `otbr:`
 in values.yaml.
+
+Verify OTBR from cube04:
+
+```bash
+curl -s http://127.0.0.1:8081/node/state
+ip -br link show wpan0
+```
