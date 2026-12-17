@@ -69,17 +69,6 @@ immich:
       storageClass: longhorn
       size: 20Gi
       accessMode: ReadWriteOnce
-  defaultPodOptions:
-    affinity:
-      nodeAffinity:
-        preferredDuringSchedulingIgnoredDuringExecution:
-          - weight: 1
-            preference:
-              matchExpressions:
-                - key: kubernetes.io/role
-                  operator: In
-                  values:
-                    - worker
 
   ingress:
     server:
@@ -97,16 +86,7 @@ immich:
       persistence:
         enabled: true
         existingClaim: "data-immich-postgresql-longhorn"
-      affinity:
-        nodeAffinity:
-          preferredDuringSchedulingIgnoredDuringExecution:
-            - weight: 1
-              preference:
-                matchExpressions:
-                  - key: kubernetes.io/role
-                    operator: In
-                    values:
-                      - worker
+
 immichframe:
   global:
     fullnameOverride: immichframe
