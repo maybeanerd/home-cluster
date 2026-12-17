@@ -68,7 +68,7 @@ immich:
     machine-learning-cache:
       storageClass: longhorn
       size: 20Gi
-      accessMode: ReadWriteOnce  
+      accessMode: ReadWriteOnce
 
   ingress:
     server:
