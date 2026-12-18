@@ -82,6 +82,8 @@ immich:
   postgresql:
     auth:
       password: TODOCHANGEME
+    image:
+      tag: 19-vectorchord1.5.0
     primary:
       env:
         POSTGRESQL_STARTUP_TIMEOUT: "86400"
