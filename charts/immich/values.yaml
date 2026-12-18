@@ -59,10 +59,6 @@ immich:
       storageType: hdd
 
   persistence:
-    external:
-      storageClass: nfs-client
-      size: 1Ti
-      accessMode: ReadWriteOnce
     library:
       existingClaim: data-immich-library-longhorn
     machine-learning-cache:
