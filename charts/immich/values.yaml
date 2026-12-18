@@ -48,6 +48,8 @@ immich:
         timeout: 30000
       passwordLogin:
         enabled: false
+      passkey:
+        enabled: false
       server:
         externalDomain: "https://immich.cluster.diluz.io"
         loginPageMessage: ""
@@ -82,6 +84,8 @@ immich:
   postgresql:
     auth:
       password: TODOCHANGEME
+    image:
+      tag: 19-vectorchord1.5.0
     primary:
       persistence:
         enabled: true
