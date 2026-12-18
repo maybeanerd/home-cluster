@@ -92,9 +92,6 @@ immich:
         periodSeconds: 10
         timeoutSeconds: 5
         failureThreshold: 8640
-      # Avoid kubelet recursively rewriting PostgreSQL data directory permissions on pod starts
-      podSecurityContext:
-        fsGroupChangePolicy: OnRootMismatch
       persistence:
         enabled: true
         existingClaim: "data-immich-postgresql-longhorn"
