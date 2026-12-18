@@ -48,6 +48,8 @@ immich:
         timeout: 30000
       passwordLogin:
         enabled: false
+      passkey:
+        enabled: false
       server:
         externalDomain: "https://immich.cluster.diluz.io"
         loginPageMessage: ""
