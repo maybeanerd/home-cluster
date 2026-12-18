@@ -115,7 +115,7 @@ matter:
         main:
           image:
             repository: ghcr.io/matter-js/matterjs-server
-            tag: 1.6.1
+            tag: 1.6.2
             pullPolicy: IfNotPresent
           env:
             STORAGE_PATH: /data
