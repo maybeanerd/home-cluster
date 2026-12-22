@@ -26,10 +26,11 @@ matrix-stack:
 
     # Define configs for bridges
     additional:
-      whatsappbridge:
+      bridges:
         config: |
           app_service_config_files:
             - /data/registrations/whatsapp-registration.yaml
+            - /data/registrations/signal-registration.yaml
       experimental-features.yaml:
         config: |
           experimental_features:
@@ -39,9 +40,16 @@ matrix-stack:
       - name: whatsapp-registration
         secret:
           secretName: whatsappbridge-secrets
+      - name: signal-registration
+        secret:
+          secretName: signalbridge-secrets
     extraVolumeMounts:
       - name: whatsapp-registration
         mountPath: /data/registrations/whatsapp-registration.yaml
+        subPath: registration.yaml
+        readOnly: true
+      - name: signal-registration
+        mountPath: /data/registrations/signal-registration.yaml
         subPath: registration.yaml
         readOnly: true
 
@@ -304,6 +312,150 @@ whatsappbridge:
       enabled: true
       type: secret
       name: whatsappbridge-secrets
+      globalMounts:
+        - path: /data/registration.yaml
+          subPath: registration.yaml
+
+signalbridge:
+  global:
+    fullnameOverride: signalbridge
+
+  extraValues:
+    asToken: "TODOREPLACEME"
+    hsToken: "TODOREPLACEME"
+    pickleKey: "TODOREPLACEME"
+    registration:
+      id: signal
+      namespaces:
+        users:
+          - exclusive: true
+            regex: '@signal_.*:cluster\.diluz\.io'
+        aliases:
+          - exclusive: true
+            regex: '#signal_.*:cluster\.diluz\.io'
+      url: http://signalbridge.matrix.svc.cluster.local:29328
+      sender_localpart: signalbot
+      rate_limited: false
+      "de.sorunome.msc2409.push_ephemeral": true
+      "io.element.msc4190": true
+      "org.matrix.msc3202": true
+
+  controllers:
+    signal:
+      type: statefulset
+      containers:
+        app:
+          image:
+            repository: dock.mau.dev/mautrix/signal
+            tag: v26.12
+          command:
+            - /usr/bin/mautrix-signal
+            - --no-update
+            - -c
+            - /data/config.yaml
+          env:
+            TZ: UTC
+            CHOWN: 'false'
+            BRIDGE_APPSERVICE__AS_TOKEN:
+              secretKeyRef:
+                name: signalbridge-secrets
+                key: as_token
+            BRIDGE_APPSERVICE__HS_TOKEN:
+              secretKeyRef:
+                name: signalbridge-secrets
+                key: hs_token
+            BRIDGE_ENCRYPTION__PICKLE_KEY:
+              secretKeyRef:
+                name: signalbridge-secrets
+                key: pickle_key
+      pod:
+        securityContext:
+          fsGroup: 1337
+          fsGroupChangePolicy: 'OnRootMismatch'
+
+  service:
+    signal:
+      controller: signal
+      ports:
+        http:
+          port: 29328
+
+  configMaps:
+    signal-config:
+      enabled: true
+      forceRename: signal-config
+      data:
+        config.yaml: |
+          homeserver:
+            address: http://matrix-synapse-main.matrix.svc.cluster.local:8008
+            domain: cluster.diluz.io
+            software: standard
+
+          appservice:
+            address: http://signalbridge.matrix.svc.cluster.local:29328
+            hostname: 0.0.0.0
+            port: 29328
+            id: signal
+            bot:
+              username: signalbot
+            username_template: signal_{{`{{.}}`}}
+
+          database:
+            type: sqlite3-fk-wal
+            uri: /data/mautrix-signal.db?_txlock=immediate
+
+          bridge:
+            permissions:
+              "cluster.diluz.io": user
+            command_prefix: "!signal"
+
+          backfill:
+            enabled: true
+
+          encryption:
+            allow: true
+            default: true
+            require: true
+            allow_key_sharing: true
+            appservice: true
+            msc4190: true
+            self_sign: true
+            delete_keys:
+              delete_outbound_on_ack: true
+              delete_prev_on_new_session: true
+            verification_levels:
+              receive: unverified
+              send: unverified
+              # default is cross-signed-tofu
+              share: unverified
+
+          env_config_prefix: BRIDGE_
+
+          logging:
+            min_level: info
+            writers:
+              - type: stdout
+                format: pretty-colored
+
+  persistence:
+    data:
+      enabled: true
+      type: persistentVolumeClaim
+      accessMode: ReadWriteOnce
+      size: 2Gi
+      globalMounts:
+        - path: /data
+    config:
+      enabled: true
+      type: configMap
+      name: signal-config
+      globalMounts:
+        - path: /data/config.yaml
+          subPath: config.yaml
+    registration:
+      enabled: true
+      type: secret
+      name: signalbridge-secrets
       globalMounts:
         - path: /data/registration.yaml
           subPath: registration.yaml
