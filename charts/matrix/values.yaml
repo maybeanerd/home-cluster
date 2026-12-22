@@ -156,7 +156,7 @@ matrix-stack:
     enabled: true
 
     storage:
-      size: 20Gi
+      size: 40Gi
       storageClassName: longhorn
 
     resources:
