@@ -26,7 +26,7 @@ matrix-stack:
 
     # Define configs for bridges
     additional:
-      whatsappbridge:
+      bridges:
         config: |
           app_service_config_files:
             - /data/registrations/whatsapp-registration.yaml
