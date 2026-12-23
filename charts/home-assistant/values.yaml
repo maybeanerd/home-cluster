@@ -1,5 +1,5 @@
 # Home Assistant, rendered by the app-template subchart.
-homeassistant:
+home-assistant:
   global:
     nameOverride: home-assistant
   serviceAccount:
