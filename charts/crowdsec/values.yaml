@@ -2,7 +2,7 @@
 # key instead of a list index.
 env:
   lapi:
-    # Must match crowdsecLapiKey in charts/traefik/values.yaml.
+    # Must match crowdsecBouncerKey in charts/traefik/values.yaml.
     BOUNCER_KEY_traefik: "TODOCHANGEME"
     # CrowdSec Console (https://app.crowdsec.net) enrollment. Leave the key
     # empty to skip enrollment; set it to the key from the Console to enable.

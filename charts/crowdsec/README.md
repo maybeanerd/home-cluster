@@ -6,7 +6,11 @@ Traefik ingress.
 The Traefik bouncer key is configured in two places and must match:
 
 - `env.lapi.BOUNCER_KEY_traefik` in `charts/crowdsec/values.yaml`
-- `crowdsecLapiKey` in the `crowdsec-bouncer` middleware in `charts/traefik/values.yaml`
+- `crowdsecBouncerKey` in `charts/traefik/values.yaml`
+
+The Traefik key is rendered into the `crowdsec-bouncer-key` Secret and read by
+the plugin via `crowdsecLapiKeyFile`. Set `crowdsecBouncerKey` to `""` to skip
+creating that Secret and provide it yourself.
 
 To verify the WAF after deploying, a request to `/.env` should return `403`:
 
