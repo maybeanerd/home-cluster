@@ -1,0 +1,81 @@
+# Environment variables keyed by name so Argo CD overrides can match them by
+# key instead of a list index.
+env:
+  lapi:
+    # Must match crowdsecBouncerKey in charts/traefik/values.yaml.
+    BOUNCER_KEY_traefik: "TODOCHANGEME"
+    # CrowdSec Console (https://app.crowdsec.net) enrollment. Leave the key
+    # empty to skip enrollment; set it to the key from the Console to enable.
+    ENROLL_KEY: ""
+    ENROLL_INSTANCE_NAME: "home-cluster"
+    ENROLL_TAGS: ""
+  agent:
+    COLLECTIONS: "crowdsecurity/traefik"
+  appsec:
+    COLLECTIONS: "crowdsecurity/appsec-virtual-patching crowdsecurity/appsec-generic-rules"
+
+crowdsec:
+  # Traefik runs on k3s, which uses containerd.
+  container_runtime: containerd
+
+  # Send request context with alerts to the CrowdSec Console.
+  config:
+    console.yaml: |
+      share_context: true
+
+  agent:
+    acquisition:
+      - namespace: traefik
+        podName: traefik-*
+        program: traefik
+    env:
+      - name: COLLECTIONS
+        valueFrom:
+          configMapKeyRef:
+            name: crowdsec-agent-env
+            key: COLLECTIONS
+    resources:
+      requests:
+        cpu: 50m
+        memory: 64Mi
+      limits:
+        memory: 256Mi
+
+  lapi:
+    envFrom:
+      - secretRef:
+          name: crowdsec-lapi-env
+    persistentVolume:
+      data:
+        storageClassName: longhorn
+      config:
+        storageClassName: longhorn
+    resources:
+      requests:
+        cpu: 50m
+        memory: 128Mi
+      limits:
+        memory: 512Mi
+
+  appsec:
+    enabled: true
+    acquisitions:
+      - source: appsec
+        listen_addr: "0.0.0.0:7422"
+        path: /
+        appsec_configs:
+          - crowdsecurity/appsec-default
+        labels:
+          type: appsec
+    env:
+      - name: COLLECTIONS
+        valueFrom:
+          configMapKeyRef:
+            name: crowdsec-appsec-env
+            key: COLLECTIONS
+    resources:
+      requests:
+        cpu: 50m
+        memory: 128Mi
+      limits:
+        memory: 512Mi

@@ -1,4 +1,7 @@
-# yaml-language-server: $schema=values.schema.json
+# Shared with env.lapi.BOUNCER_KEY_traefik in charts/crowdsec/values.yaml.
+# Rendered into Secret crowdsec-bouncer-key and mounted into Traefik. Set to
+# "" to skip rendering the Secret and provide it yourself with the same key.
+crowdsecBouncerKey: "TODOCHANGEME"
 
 traefik:
   # enable traefik dashboard
@@ -31,6 +34,54 @@ traefik:
             # - X-authentik-meta-provider
             # - X-authentik-meta-app
             # - X-authentik-meta-version
+    - apiVersion: traefik.io/v1alpha1
+      kind: Middleware
+      metadata:
+        name: crowdsec-bouncer
+      spec:
+        plugin:
+          crowdsec-bouncer:
+            enabled: true
+            logLevel: INFO
+            crowdsecMode: stream
+            crowdsecLapiScheme: http
+            crowdsecLapiHost: crowdsec-service.crowdsec.svc.cluster.local:8080
+            # Secret crowdsec-bouncer-key, created from crowdsecBouncerKey at
+            # the top of this file. Must match env.lapi.BOUNCER_KEY_traefik
+            # in charts/crowdsec/values.yaml.
+            crowdsecLapiKeyFile: /etc/traefik/crowdsec/BOUNCER_KEY_traefik
+            crowdsecAppsecEnabled: true
+            crowdsecAppsecHost: crowdsec-appsec-service.crowdsec.svc.cluster.local:7422
+            crowdsecAppsecFailureBlock: true
+            crowdsecAppsecUnreachableBlock: true
+            # WAF bypasses: paths like /healthz, or host[/path] like
+            # example.com/v2/. Keep empty unless a legitimate route is blocked.
+            crowdsecAppsecExcludedLocations: []
+  experimental:
+    plugins:
+      crowdsec-bouncer:
+        moduleName: github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin
+        version: v1.8.5
+  # Run CrowdSec on all HTTPS ingress traffic.
+  additionalArguments:
+    - "--entrypoints.websecure.http.middlewares=traefik-crowdsec-bouncer@kubernetescrd"
+  # Access logs feed the CrowdSec agent (parsed by crowdsecurity/traefik).
+  accessLog:
+    enabled: true
+    format: json
+    fields:
+      headers:
+        defaultMode: drop
+        names:
+          User-Agent: keep
+      # Drop query strings so tokens in URLs never reach logs or alerts.
+      queryParameters:
+        defaultMode: drop
+  # Bouncer key Secret rendered by templates/crowdsec-secret.yaml.
+  volumes:
+    - name: crowdsec-bouncer-key
+      mountPath: /etc/traefik/crowdsec
+      type: secret
   # always redirect http to https
   ports:
     web:

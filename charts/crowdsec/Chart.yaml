@@ -1,0 +1,17 @@
+---
+apiVersion: v2
+name: crowdsec
+description: CrowdSec security engine with AppSec (WAF) for Traefik
+type: application
+version: 0.1.0
+home: https://www.crowdsec.net/
+sources:
+  - https://github.com/crowdsecurity/crowdsec
+  - https://github.com/crowdsecurity/helm-charts
+maintainers:
+  - name: sebastian
+    email: sebastian@diluz.io
+dependencies:
+  - name: crowdsec
+    repository: https://crowdsecurity.github.io/helm-charts
+    version: 0.24.3
