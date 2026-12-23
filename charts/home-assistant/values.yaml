@@ -18,16 +18,6 @@ home-assistant:
         securityContext:
           supplementalGroups:
             - 20
-        affinity:
-          # The Matter server only listens on localhost, prefer its node
-          podAffinity:
-            preferredDuringSchedulingIgnoredDuringExecution:
-              - weight: 100
-                podAffinityTerm:
-                  topologyKey: kubernetes.io/hostname
-                  labelSelector:
-                    matchLabels:
-                      app.kubernetes.io/name: matter
       containers:
         home-assistant:
           image:
