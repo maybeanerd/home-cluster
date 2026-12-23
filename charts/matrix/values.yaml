@@ -259,6 +259,7 @@ whatsappbridge:
           bridge:
             permissions:
               "cluster.diluz.io": user
+              "@maybeanerd:cluster.diluz.io": admin
             command_prefix: "!wa"
 
           backfill:
@@ -407,6 +408,7 @@ signalbridge:
           bridge:
             permissions:
               "cluster.diluz.io": user
+              "@maybeanerd:cluster.diluz.io": admin
             command_prefix: "!signal"
 
           backfill:
