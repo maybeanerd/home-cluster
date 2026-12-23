@@ -4,7 +4,7 @@ controllers:
       main:
         image:
           repository: ghcr.io/advplyr/audiobookshelf
-          tag: 3.0.0
+          tag: 3.0.1
           pullPolicy: IfNotPresent
         env: []
         resources:
