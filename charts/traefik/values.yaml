@@ -31,6 +31,44 @@ traefik:
             # - X-authentik-meta-provider
             # - X-authentik-meta-app
             # - X-authentik-meta-version
+    - apiVersion: traefik.io/v1alpha1
+      kind: Middleware
+      metadata:
+        name: crowdsec-bouncer
+      spec:
+        plugin:
+          crowdsec-bouncer:
+            enabled: true
+            logLevel: INFO
+            crowdsecMode: stream
+            crowdsecLapiScheme: http
+            crowdsecLapiHost: crowdsec-service.crowdsec.svc.cluster.local:8080
+            # Must match env.lapi.BOUNCER_KEY_traefik in charts/crowdsec/values.yaml.
+            crowdsecLapiKey: "TODOCHANGEME"
+            crowdsecAppsecEnabled: true
+            crowdsecAppsecHost: crowdsec-appsec-service.crowdsec.svc.cluster.local:7422
+            crowdsecAppsecFailureBlock: true
+            crowdsecAppsecUnreachableBlock: true
+            # WAF bypasses: paths like /healthz, or host[/path] like
+            # example.com/v2/. Keep empty unless a legitimate route is blocked.
+            crowdsecAppsecExcludedLocations: []
+  experimental:
+    plugins:
+      crowdsec-bouncer:
+        moduleName: github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin
+        version: v1.8.5
+  # Run CrowdSec on all HTTPS ingress traffic.
+  additionalArguments:
+    - "--entrypoints.websecure.http.middlewares=traefik-crowdsec-bouncer@kubernetescrd"
+  # Access logs feed the CrowdSec agent (parsed by crowdsecurity/traefik).
+  accessLog:
+    enabled: true
+    format: json
+    fields:
+      headers:
+        defaultMode: drop
+        names:
+          User-Agent: keep
   # always redirect http to https
   ports:
     web:
