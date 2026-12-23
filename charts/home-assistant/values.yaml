@@ -24,12 +24,6 @@ serviceAccount:
 
 podAnnotations: {}
 
-# Akri reclaims the device slot only ~20-30s after the old pod is gone.
-initContainers:
-  - name: wait-akri-slot
-    image: busybox:1.38
-    command: ["sleep", "45"]
-
 securityContext: {}
   # capabilities:
   #   drop:
@@ -180,13 +174,6 @@ otbr:
   controllers:
     main:
       strategy: Recreate
-      # Akri reclaims the device slot only ~20-30s after the old pod is gone.
-      initContainers:
-        wait-akri-slot:
-          image:
-            repository: busybox
-            tag: "1.38"
-          command: ["sleep", "45"]
       containers:
         main:
           image:

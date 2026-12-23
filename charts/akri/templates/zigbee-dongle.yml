@@ -3,7 +3,8 @@ kind: Configuration
 metadata:
   name: zigbee-dongle
 spec:
-  capacity: 1
+  # 2 masks Akri's ~30s slot reclaim delay after a pod is replaced; the dongle is not truly shareable.
+  capacity: 2
   discoveryHandler:
     discoveryDetails: |
       groupRecursive: true # Recommended unless using very exact udev rules
