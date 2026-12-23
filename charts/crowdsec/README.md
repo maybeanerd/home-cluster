@@ -13,3 +13,16 @@ To verify the WAF after deploying, a request to `/.env` should return `403`:
 ```sh
 curl -i https://<your-ingress-host>/.env
 ```
+
+## CrowdSec Console
+
+The CrowdSec Console (`https://app.crowdsec.net`) is the hosted web UI for
+alerts, decisions and AppSec blocks.
+
+1. Create a free account and copy the enrollment key.
+2. Set `env.lapi.ENROLL_KEY` (in values or an Argo CD override).
+3. Sync the chart, then accept the engine in the Console.
+4. Restart the LAPI so it syncs its metadata:
+   `kubectl -n crowdsec rollout restart deploy/crowdsec-lapi`
+5. Verify the link:
+   `kubectl -n crowdsec exec deploy/crowdsec-lapi -- cscli console status`

@@ -4,6 +4,11 @@ env:
   lapi:
     # Must match crowdsecLapiKey in charts/traefik/values.yaml.
     BOUNCER_KEY_traefik: "TODOCHANGEME"
+    # CrowdSec Console (https://app.crowdsec.net) enrollment. Leave the key
+    # empty to skip enrollment; set it to the key from the Console to enable.
+    ENROLL_KEY: ""
+    ENROLL_INSTANCE_NAME: "home-cluster"
+    ENROLL_TAGS: ""
   agent:
     COLLECTIONS: "crowdsecurity/traefik"
   appsec:
@@ -12,6 +17,11 @@ env:
 crowdsec:
   # Traefik runs on k3s, which uses containerd.
   container_runtime: containerd
+
+  # Send request context with alerts to the CrowdSec Console.
+  config:
+    console.yaml: |
+      share_context: true
 
   agent:
     acquisition:
