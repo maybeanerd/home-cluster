@@ -1,107 +1,95 @@
-# Default values for home-assistant.
-# This is a YAML-formatted file.
-# Declare variables to be passed into your templates.
+# Home Assistant, rendered by the app-template subchart.
+homeassistant:
+  global:
+    nameOverride: home-assistant
+  serviceAccount:
+    homeassistant:
+      forceRename: home-assistant-serviceaccount
+  controllers:
+    main:
+      type: deployment
+      replicas: 1
+      strategy: Recreate
+      pod:
+        # Host networking lets Home Assistant scan devices on the local network
+        hostNetwork: true
+        dnsPolicy: ClusterFirstWithHostNet
+        # Ensure access to the zigbee dongle usb device
+        securityContext:
+          supplementalGroups:
+            - 20
+        affinity:
+          # The Matter server only listens on localhost, prefer its node
+          podAffinity:
+            preferredDuringSchedulingIgnoredDuringExecution:
+              - weight: 100
+                podAffinityTerm:
+                  topologyKey: kubernetes.io/hostname
+                  labelSelector:
+                    matchLabels:
+                      app.kubernetes.io/name: matter
+      containers:
+        home-assistant:
+          image:
+            repository: homeassistant/home-assistant
+            tag: 2026.12.3
+            pullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8123
+              protocol: TCP
+          probes:
+            liveness:
+              enabled: true
+              custom: true
+              spec:
+                httpGet:
+                  path: /
+                  port: http
+                failureThreshold: 512
+                periodSeconds: 10
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+              akri.sh/zigbee-dongle: "1"
+            limits:
+              akri.sh/zigbee-dongle: "1"
 
-replicaCount: 1
+  service:
+    app:
+      controller: main
+      ports:
+        http:
+          port: 8123
+          targetPort: http
 
-image:
-  repository: homeassistant/home-assistant
-  pullPolicy: IfNotPresent
-  tag: 2026.12.3
+  ingress:
+    app:
+      hosts:
+        - host: home.cluster.diluz.io
+          paths:
+            - path: /
+              pathType: Prefix
+              service:
+                identifier: app
+                port: http
 
-imagePullSecrets: []
-nameOverride: ""
-fullnameOverride: ""
-
-serviceAccount:
-  # Specifies whether a service account should be created
-  create: true
-  # Annotations to add to the service account
-  annotations: {}
-  # The name of the service account to use.
-  # If not set and create is true, a name is generated using the fullname template
-  name: "home-assistant-serviceaccount"
-
-podAnnotations: {}
-
-securityContext: {}
-  # capabilities:
-  #   drop:
-  #   - ALL
-  # readOnlyRootFilesystem: true
-  # runAsNonRoot: true
-  # runAsUser: 1000
-
-service:
-  type: ClusterIP
-  port: 8123
-
-# -- Enables host networking (so that home assistant can scan devices automatically on the same network). If set to false, you might want to amend dnsPolicy value as well
-hostNetwork: true
-
-# -- Dns policy
-dnsPolicy: ClusterFirstWithHostNet
-
-ingress:
-  enabled: true
-  path: /
-  pathType: Prefix
-  hosts:
-    - home.cluster.diluz.io
-
-resources:
-  # We usually recommend not to specify default resources and to leave this as a conscious
-  # choice for the user. This also increases chances charts run on environments with little
-  # resources, such as Minikube. If you do want to specify resources, uncomment the following
-  # lines, adjust them as necessary, and remove the curly braces after 'resources:'.
-  # limits:
-  #   cpu: 100m
-  #   memory: 128Mi
-  requests:
-    cpu: 100m
-    memory: 128Mi
-    akri.sh/zigbee-dongle: "1"
-  limits:
-    akri.sh/zigbee-dongle: "1"
-
-# Ensure access to the zigbee dongle usb device
-podSecurityContext:
-  supplementalGroups:
-    - 20
-
-nodeSelector: {}
-
-tolerations: []
-
-affinity:
-  # The Matter server only listens on localhost, prefer its node
-  podAffinity:
-    preferredDuringSchedulingIgnoredDuringExecution:
-      - weight: 100
-        podAffinityTerm:
-          topologyKey: kubernetes.io/hostname
-          labelSelector:
-            matchLabels:
-              app.kubernetes.io/name: matter
-
-persistence:
-  enabled: true
-  accessMode: ReadWriteOnce
-  claimName: home-assisstant-longhorn
-  size: 5Gi
-  storageClass: longhorn
-
-  # Inject the physical host file
-  additionalVolumes:
-    - name: usb-zigbee
-      hostPath:
-        path: /dev/ttyUSB0
-        type: CharDevice
-
-  # Map that host file into the Home Assistant container
-  additionalMounts:
-    - name: usb-zigbee
-      mountPath: /dev/ttyUSB0
+  persistence:
+    config:
+      # Keep the existing PVC name so the Home Assistant data survives the chart rework (typo preserved)
+      forceRename: home-assisstant-longhorn
+      accessMode: ReadWriteOnce
+      size: 5Gi
+      storageClass: longhorn
+      globalMounts:
+        - path: /config
+    zigbee:
+      type: hostPath
+      hostPath: /dev/ttyUSB0
+      hostPathType: CharDevice
+      globalMounts:
+        - path: /dev/ttyUSB0
 
 # Matter server (Matter.js), rendered by the app-template subchart.
 # Enable the Matter integration in Home Assistant with ws://127.0.0.1:5580/ws
