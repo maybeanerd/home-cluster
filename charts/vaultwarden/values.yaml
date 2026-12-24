@@ -12,7 +12,7 @@ controllers:
 
           # general
           SIGNUPS_VERIFY: true
-          SIGNUPS_ALLOWED: false
+          SIGNUPS_ALLOWED: true
           INVITATIONS_ALLOWED: true
           DOMAIN: https://vaultwarden.cluster.diluz.io
           TRASH_AUTO_DELETE_DAYS: 30
