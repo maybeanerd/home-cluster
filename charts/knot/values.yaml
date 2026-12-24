@@ -62,7 +62,7 @@ app-template:
         app:
           image:
             repository: atcr.io/tangled.org/knot
-            tag: "v1.20.2"
+            tag: "v1.21.0"
           ports:
             - name: http
               containerPort: 5555
