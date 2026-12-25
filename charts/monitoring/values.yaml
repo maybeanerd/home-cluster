@@ -1,0 +1,104 @@
+kube-prometheus-stack:
+  alertmanager:
+    enabled: false
+
+  # k3s runs these control plane components inside the k3s server process, so
+  # the separate scrape targets do not exist.
+  kubeControllerManager:
+    enabled: false
+  kubeScheduler:
+    enabled: false
+  kubeEtcd:
+    enabled: false
+  kubeProxy:
+    enabled: false
+
+  kubeStateMetrics:
+    enabled: true
+
+  nodeExporter:
+    enabled: true
+
+  prometheus:
+    prometheusSpec:
+      retention: 15d
+      storageSpec:
+        volumeClaimTemplate:
+          spec:
+            storageClassName: longhorn
+            accessModes:
+              - ReadWriteOnce
+            resources:
+              requests:
+                storage: 50Gi
+      affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 1
+              preference:
+                matchExpressions:
+                  - key: kubernetes.io/role
+                    operator: In
+                    values:
+                      - worker
+      resources:
+        requests:
+          cpu: 200m
+          memory: 512Mi
+        limits:
+          memory: 2Gi
+
+  grafana:
+    enabled: true
+    env:
+      GF_SECURITY_DISABLE_INITIAL_ADMIN_CREATION: "true"
+    # Ships the Node Exporter / Nodes, USE Method and Kubernetes node
+    # overview dashboards, including per-node CPU and memory.
+    defaultDashboardsEnabled: true
+    persistence:
+      enabled: true
+      storageClassName: longhorn
+      size: 10Gi
+    ingress:
+      enabled: true
+      hosts:
+        - grafana.cluster.diluz.io
+    affinity:
+      nodeAffinity:
+        preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 1
+            preference:
+              matchExpressions:
+                - key: kubernetes.io/role
+                  operator: In
+                  values:
+                    - worker
+    resources:
+      requests:
+        cpu: 100m
+        memory: 128Mi
+      limits:
+        memory: 512Mi
+    # Client secret of the Authentik OIDC provider. See README.md for the
+    # provider settings.
+    envRenderSecret:
+      GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET: "TODOREPLACEME"
+    grafana.ini:
+      server:
+        root_url: https://grafana.cluster.diluz.io
+      auth:
+        disable_login_form: true
+      auth.basic:
+        enabled: false
+      auth.generic_oauth:
+        enabled: true
+        name: Authentik
+        allow_sign_up: true
+        client_id: grafana
+        client_secret: $__env{GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET}
+        scopes: openid profile email
+        auth_url: https://auth.cluster.diluz.io/application/o/authorize/
+        token_url: https://auth.cluster.diluz.io/application/o/token/
+        api_url: https://auth.cluster.diluz.io/application/o/userinfo/
+        role_attribute_path: "contains(groups[*], 'authentik Admins') && 'GrafanaAdmin' || 'Viewer'"
+        allow_assign_grafana_admin: true
