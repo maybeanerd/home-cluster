@@ -98,7 +98,7 @@ kube-prometheus-stack:
         enabled: true
         name: Authentik
         allow_sign_up: true
-        client_id: grafana
+        client_id: DAMnG4brPu79tWiLkZIkkLYq7UH8A34PJuKMp8su
         client_secret: $__env{GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET}
         scopes: openid profile email
         auth_url: https://auth.cluster.diluz.io/application/o/authorize/

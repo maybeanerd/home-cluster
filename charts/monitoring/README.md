@@ -21,7 +21,7 @@ and OIDC provider in Authentik:
 
 - Application name: `Grafana`, slug: `grafana`
 - Provider: OAuth2/OpenID Connect
-- Client ID: `grafana`
+- Client ID: `DAMnG4brPu79tWiLkZIkkLYq7UH8A34PJuKMp8su`
 - Client secret: copy it into `grafanaOAuth.clientSecret` in
   `values.yaml`; it is rendered as a native Kubernetes Secret named
   `grafana-oauth` in the release namespace.
