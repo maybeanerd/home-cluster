@@ -22,14 +22,9 @@ and OIDC provider in Authentik:
 - Application name: `Grafana`, slug: `grafana`
 - Provider: OAuth2/OpenID Connect
 - Client ID: `grafana`
-- Client secret: store it in the `external-secrets` namespace as
-  `client-secret` in the `grafana-oauth-credentials` Secret, which the chart
-  syncs into a `grafana-oauth` Secret via the `atcr` ClusterSecretStore:
-
-  ```sh
-  kubectl create secret generic grafana-oauth-credentials \
-    -n external-secrets --from-literal=client-secret=<value>
-  ```
+- Client secret: copy it into `grafanaOAuth.clientSecret` in
+  `values.yaml`; it is rendered as a native Kubernetes Secret named
+  `grafana-oauth` in the release namespace.
 - Redirect URI: `https://grafana.cluster.diluz.io/login/generic_oauth`
 - Scopes: `openid profile email` (keep the `groups` claim enabled)
 - Signing key: any certificate

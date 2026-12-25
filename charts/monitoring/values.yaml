@@ -1,11 +1,7 @@
-# Grafana OAuth client secret lives in the external-secrets namespace and is
-# synced into this namespace by an ExternalSecret through the atcr
-# ClusterSecretStore:
-#   kubectl create secret generic grafana-oauth-credentials \
-#     -n external-secrets --from-literal=client-secret=...
+# Client secret of the Authentik OIDC provider, rendered into the
+# grafana-oauth Kubernetes Secret.
 grafanaOAuth:
-  storeName: atcr
-  credentialsSecret: grafana-oauth-credentials
+  clientSecret: "TODOREPLACEME"
 
 kube-prometheus-stack:
   alertmanager:
@@ -88,8 +84,8 @@ kube-prometheus-stack:
         memory: 128Mi
       limits:
         memory: 512Mi
-    # Client secret of the Authentik OIDC provider, provided by
-    # templates/grafana-oauth-external-secret.yaml. See README.md.
+    # Client secret of the Authentik OIDC provider, rendered into the
+    # grafana-oauth Secret by templates/grafana-oauth-secret.yaml.
     envFromSecret: grafana-oauth
     grafana.ini:
       server:
