@@ -42,8 +42,8 @@ Authentik is the only way to sign in.
 and load per node). Additional dashboards can be added as ConfigMaps labelled
 `grafana_dashboard: "1"` in any namespace.
 
-The CrowdSec dashboard (`CrowdSec Metrics`) is vendored from
-[grafana.com dashboard 21419](https://grafana.com/grafana/dashboards/21419-crowdsec-metrics/)
-in `dashboards/crowdsec.json` and provisioned by
-`templates/grafana-dashboard-crowdsec.yaml`. It reads the CrowdSec engine,
-LAPI and AppSec metrics scraped by Prometheus.
+`CrowdSec Monitoring (Community)` (`dashboards/crowdsec-monitoring-24049.json`)
+is adapted from [grafana.com dashboard 24049](https://grafana.com/grafana/dashboards/24049/)
+and provisioned by `templates/grafana-dashboard-crowdsec.yaml`. The Loki log
+panels are removed, leaving the Prometheus panels over CrowdSec's built-in
+metrics.

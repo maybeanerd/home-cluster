@@ -1,9 +1,9 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: grafana-dashboard-crowdsec
+  name: grafana-dashboard-crowdsec-monitoring
   labels:
     grafana_dashboard: "1"
 data:
-  crowdsec.json: |-
-{{ .Files.Get "dashboards/crowdsec.json" | indent 4 }}
+  crowdsec-monitoring-24049.json: |-
+{{ .Files.Get "dashboards/crowdsec-monitoring-24049.json" | indent 4 }}
