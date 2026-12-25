@@ -7,3 +7,13 @@ metadata:
 data:
   crowdsec-monitoring-24049.json: |-
 {{ .Files.Get "dashboards/crowdsec-monitoring-24049.json" | indent 4 }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboard-crowdsec-lapi
+  labels:
+    grafana_dashboard: "1"
+data:
+  crowdsec-lapi.json: |-
+{{ .Files.Get "dashboards/crowdsec-lapi.json" | indent 4 }}

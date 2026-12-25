@@ -25,6 +25,11 @@ Their `ServiceMonitor`s are enabled here and picked up by the Prometheus
 instance in `charts/monitoring`. Metrics listen on `0.0.0.0` via the
 `config.yaml.local` overrides in `values.yaml`.
 
+`files/crowdsec_metrics_exporter.py` also exposes per-IP alerts, requests,
+decisions, target hosts, geo/ASN and user-agent metrics by reading the LAPI
+SQLite database read-only from the `crowdsec-db-pvc` volume. The exporter pod
+is scheduled onto the LAPI pod's node so it can share the ReadWriteOnce volume.
+
 ## CrowdSec Console
 
 The CrowdSec Console (`https://app.crowdsec.net`) is the hosted web UI for

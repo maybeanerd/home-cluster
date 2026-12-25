@@ -106,5 +106,5 @@ kube-prometheus-stack:
         auth_url: https://auth.cluster.diluz.io/application/o/authorize/
         token_url: https://auth.cluster.diluz.io/application/o/token/
         api_url: https://auth.cluster.diluz.io/application/o/userinfo/
-        role_attribute_path: "contains(groups[*], 'authentik Admins') && 'GrafanaAdmin' || 'Viewer'"
+        role_attribute_path: "email == 'authentik@diluz.io' && 'GrafanaAdmin' || 'Viewer'"
         allow_assign_grafana_admin: true

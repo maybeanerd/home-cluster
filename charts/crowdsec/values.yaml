@@ -14,6 +14,25 @@ env:
   appsec:
     COLLECTIONS: "crowdsecurity/appsec-virtual-patching crowdsecurity/appsec-generic-rules"
 
+# Read-only exporter over the CrowdSec LAPI SQLite DB for per-IP alerts,
+# requests, decisions and geo/ASN/user-agent breakdowns.
+metricsExporter:
+  enabled: true
+  image: python:3.15-alpine
+  scrapeInterval: 60s
+  alertWindowDays: "30"
+  eventWindowHours: "168"
+  useragentTopN: "25"
+  maxIpHostSeries: "200"
+  maxAlertSeries: "500"
+  resources:
+    requests:
+      cpu: 25m
+      memory: 48Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
+
 crowdsec:
   # Traefik runs on k3s, which uses containerd.
   container_runtime: containerd
