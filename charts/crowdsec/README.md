@@ -18,6 +18,13 @@ To verify the WAF after deploying, a request to `/.env` should return `403`:
 curl -i https://<your-ingress-host>/.env
 ```
 
+## Metrics
+
+The LAPI, agent and AppSec components expose Prometheus metrics on port 6060.
+Their `ServiceMonitor`s are enabled here and picked up by the Prometheus
+instance in `charts/monitoring`. Metrics listen on `0.0.0.0` via the
+`config.yaml.local` overrides in `values.yaml`.
+
 ## CrowdSec Console
 
 The CrowdSec Console (`https://app.crowdsec.net`) is the hosted web UI for

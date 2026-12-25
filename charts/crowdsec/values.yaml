@@ -18,16 +18,39 @@ crowdsec:
   # Traefik runs on k3s, which uses containerd.
   container_runtime: containerd
 
-  # Send request context with alerts to the CrowdSec Console.
   config:
+    # Send request context with alerts to the CrowdSec Console.
     console.yaml: |
       share_context: true
+    # CrowdSec listens on loopback for Prometheus by default; open it for scraping.
+    config.yaml.local: |
+      api:
+        server:
+          auto_registration:
+            enabled: true
+            token: "${REGISTRATION_TOKEN}"
+            allowed_ranges:
+              - "127.0.0.1/32"
+              - "192.168.0.0/16"
+              - "10.0.0.0/8"
+              - "172.16.0.0/12"
+      prometheus:
+        listen_addr: 0.0.0.0
+    agent_config.yaml.local: |
+      prometheus:
+        listen_addr: 0.0.0.0
+    appsec_config.yaml.local: |
+      prometheus:
+        listen_addr: 0.0.0.0
 
   agent:
     acquisition:
       - namespace: traefik
         podName: traefik-*
         program: traefik
+    metrics:
+      serviceMonitor:
+        enabled: true
     env:
       - name: COLLECTIONS
         valueFrom:
@@ -45,6 +68,9 @@ crowdsec:
     envFrom:
       - secretRef:
           name: crowdsec-lapi-env
+    metrics:
+      serviceMonitor:
+        enabled: true
     persistentVolume:
       data:
         storageClassName: longhorn
@@ -73,6 +99,9 @@ crowdsec:
           configMapKeyRef:
             name: crowdsec-appsec-env
             key: COLLECTIONS
+    metrics:
+      serviceMonitor:
+        enabled: true
     resources:
       requests:
         cpu: 50m

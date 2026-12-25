@@ -41,3 +41,9 @@ Authentik is the only way to sign in.
 `Kubernetes / Compute Resources / Nodes Overview` (CPU, memory, disk, network
 and load per node). Additional dashboards can be added as ConfigMaps labelled
 `grafana_dashboard: "1"` in any namespace.
+
+The CrowdSec dashboard (`CrowdSec Metrics`) is vendored from
+[grafana.com dashboard 21419](https://grafana.com/grafana/dashboards/21419-crowdsec-metrics/)
+in `dashboards/crowdsec.json` and provisioned by
+`templates/grafana-dashboard-crowdsec.yaml`. It reads the CrowdSec engine,
+LAPI and AppSec metrics scraped by Prometheus.

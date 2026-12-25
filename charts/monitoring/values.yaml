@@ -26,6 +26,8 @@ kube-prometheus-stack:
 
   prometheus:
     prometheusSpec:
+      # Pick up ServiceMonitors from other releases (e.g. CrowdSec) as well.
+      serviceMonitorSelectorNilUsesHelmValues: false
       retention: 15d
       storageSpec:
         volumeClaimTemplate:
