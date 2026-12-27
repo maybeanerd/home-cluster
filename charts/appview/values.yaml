@@ -1,0 +1,263 @@
+appview:
+  # secp256k1 private key, 64 hex characters. Published in the DID document.
+  #   openssl ecparam -name secp256k1 -genkey -noout -outform DER | tail -c +8 | head -c 32 | xxd -p -c 32
+  signingKey: "TODOCHANGEME"
+  # 32 bytes, base64. Encrypts the passwords and OAuth sessions of Space accounts at rest.
+  #   openssl rand -base64 32
+  credentialEncryptionKey: "TODOCHANGEME"
+  # Must match PDS_ADMIN_PASSWORD in charts/pds.
+  pdsAdminPassword: "TODOCHANGEME"
+  # Credentials for the SeaweedFS S3 bucket used for polyfill uploads.
+  # Generate with: openssl rand -hex 24
+  polyfillS3:
+    accessKeyId: "TODOCHANGEME"
+    secretAccessKey: "TODOCHANGEME"
+
+app-template:
+  controllers:
+    appview:
+      type: deployment
+      replicas: 1
+      strategy: RollingUpdate
+      rollingUpdate:
+        maxSurge: 1
+        maxUnavailable: 0
+
+      pod:
+        # Keep old and new pods on the same node so the RWO volume only attaches once.
+        affinity:
+          podAffinity:
+            requiredDuringSchedulingIgnoredDuringExecution:
+              - labelSelector:
+                  matchLabels:
+                    app.kubernetes.io/name: appview
+                topologyKey: kubernetes.io/hostname
+        securityContext:
+          fsGroup: 1000
+          fsGroupChangePolicy: OnRootMismatch
+
+      containers:
+        app:
+          image:
+            repository: ghcr.io/colibri-social/api
+            tag: "2.49.27"
+
+          ports:
+            - name: http
+              containerPort: 3000
+              protocol: TCP
+
+          env:
+            APPVIEW_DID: "did:web:api.colibri.bumsco.de"
+            PUBLIC_URL: "https://api.colibri.bumsco.de"
+            # Spaces get handles like <prefix>.<domain>, which must resolve to the PDS.
+            COMMUNITY_HANDLE_DOMAIN: "bumsco.de"
+
+            PDS_URL: "https://bumsco.de"
+            # PDS_INVITE_REQUIRED is true in charts/pds.
+            PDS_REQUIRES_INVITE: "true"
+
+            DATABASE_URL: "file:/data/colibri.db"
+            BLOB_DISK_CACHE_DIR: "/data/blob-cache"
+
+            SIGNING_KEY:
+              secretKeyRef:
+                name: appview-secrets
+                key: signing-key
+            CREDENTIAL_ENCRYPTION_KEY:
+              secretKeyRef:
+                name: appview-secrets
+                key: credential-encryption-key
+            PDS_ADMIN_PASSWORD:
+              secretKeyRef:
+                name: appview-secrets
+                key: pds-admin-password
+
+            # Uploads for members on a stock PDS (spaces polyfill), stored in
+            # the local SeaweedFS bucket below.
+            POLYFILL_S3_ENDPOINT: "http://appview-seaweedfs:8333"
+            POLYFILL_S3_REGION: "us-east-1"
+            POLYFILL_S3_BUCKET: "colibri-blobs"
+            POLYFILL_S3_FORCE_PATH_STYLE: "true"
+            POLYFILL_S3_ACCESS_KEY_ID:
+              secretKeyRef:
+                name: appview-secrets
+                key: polyfill-s3-access-key-id
+            POLYFILL_S3_SECRET_ACCESS_KEY:
+              secretKeyRef:
+                name: appview-secrets
+                key: polyfill-s3-secret-access-key
+
+            VOICE_ENABLED: "true"
+            SFU_RTC_PORT: "40000"
+            SFU_ANNOUNCED_IP: "46.225.62.164"
+
+            # Browser client origins allowed to call /xrpc, comma-separated.
+            # CORS_ORIGINS: "https://colibri.bumsco.de"
+
+          probes:
+            liveness:
+              enabled: true
+              custom: true
+              spec:
+                httpGet:
+                  path: /health
+                  port: http
+                initialDelaySeconds: 10
+                periodSeconds: 30
+                timeoutSeconds: 5
+                failureThreshold: 3
+            readiness:
+              enabled: true
+              custom: true
+              spec:
+                httpGet:
+                  path: /health
+                  port: http
+                periodSeconds: 15
+                timeoutSeconds: 5
+            startup:
+              enabled: true
+              custom: true
+              spec:
+                httpGet:
+                  path: /health
+                  port: http
+                periodSeconds: 5
+                failureThreshold: 30
+
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 2Gi
+
+  service:
+    app:
+      controller: appview
+      ports:
+        http:
+          port: 3000
+          targetPort: http
+        sfu-tcp:
+          protocol: TCP
+          portRange:
+            start: 40000
+            end: 40031
+        sfu-udp:
+          protocol: UDP
+          portRange:
+            start: 40000
+            end: 40031
+
+  ingress:
+    app:
+      hosts:
+        - host: "api.colibri.bumsco.de"
+          paths:
+            - path: /
+              pathType: Prefix
+              service:
+                identifier: app
+                port: http
+
+  persistence:
+    data:
+      enabled: true
+      type: persistentVolumeClaim
+      size: 20Gi
+      accessMode: ReadWriteOnce
+      storageClass: "longhorn"
+      globalMounts:
+        - path: /data
+
+# S3 bucket for uploads from members whose PDS doesn't store space files.
+seaweedfs:
+  global:
+    nameOverride: appview-seaweedfs
+    fullnameOverride: appview-seaweedfs
+  controllers:
+    seaweedfs:
+      type: deployment
+      replicas: 1
+      strategy: Recreate
+      containers:
+        seaweedfs:
+          image:
+            repository: chrislusf/seaweedfs
+            tag: "4.51"
+          args:
+            - server
+            - -dir=/data
+            - -ip.bind=0.0.0.0
+            - -master.volumeSizeLimitMB=1024
+            - -volume.max=0
+            - -s3
+            - -s3.port=8333
+            - -s3.config=/etc/seaweedfs/s3.json
+          ports:
+            - name: http
+              containerPort: 8333
+              protocol: TCP
+          probes:
+            liveness:
+              enabled: true
+              custom: true
+              spec:
+                tcpSocket:
+                  port: http
+                initialDelaySeconds: 10
+                periodSeconds: 30
+                timeoutSeconds: 5
+                failureThreshold: 3
+            readiness:
+              enabled: true
+              custom: true
+              spec:
+                tcpSocket:
+                  port: http
+                periodSeconds: 15
+                timeoutSeconds: 5
+            startup:
+              enabled: true
+              custom: true
+              spec:
+                tcpSocket:
+                  port: http
+                periodSeconds: 5
+                failureThreshold: 30
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 512Mi
+
+  service:
+    app:
+      controller: seaweedfs
+      ports:
+        http:
+          port: 8333
+          targetPort: http
+
+  persistence:
+    data:
+      enabled: true
+      type: persistentVolumeClaim
+      size: 20Gi
+      accessMode: ReadWriteOnce
+      storageClass: "longhorn"
+      globalMounts:
+        - path: /data
+    config:
+      enabled: true
+      type: secret
+      name: appview-secrets
+      items:
+        - key: polyfill-s3-config.json
+          path: s3.json
+      globalMounts:
+        - path: /etc/seaweedfs
+          readOnly: true

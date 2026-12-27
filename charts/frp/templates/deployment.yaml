@@ -48,6 +48,8 @@ spec:
           value: "{{ .Values.matrixRtcUdpIp }}"
         - name: MATRIX_RTC_TURN_IP
           value: "{{ .Values.matrixRtcTurnIp }}"
+        - name: APPVIEW_SFU_IP
+          value: "{{ .Values.appviewSfuIp }}"
         # Wait for initial startup. It will not have connected, since the old pod is still connected.
         startupProbe:
           exec:

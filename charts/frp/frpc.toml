@@ -55,3 +55,19 @@ localIP = "{{ $.Envs.MATRIX_RTC_TURN_IP }}"
 localPort = {{ $v }}
 remotePort = {{ $v }}
 {{- end }}
+
+{{- range $_, $v := parseNumberRange "40000-40031" }}
+[[proxies]]
+name = "appview-sfu-tcp-{{ $v }}"
+type = "tcp"
+localIP = "{{ $.Envs.APPVIEW_SFU_IP }}"
+localPort = {{ $v }}
+remotePort = {{ $v }}
+
+[[proxies]]
+name = "appview-sfu-udp-{{ $v }}"
+type = "udp"
+localIP = "{{ $.Envs.APPVIEW_SFU_IP }}"
+localPort = {{ $v }}
+remotePort = {{ $v }}
+{{- end }}

@@ -1,0 +1,20 @@
+---
+apiVersion: v2
+name: appview
+description: Colibri Social API
+type: application
+version: 0.1.0
+home: https://colibri.social
+sources:
+  - https://github.com/colibri-social/api
+maintainers:
+  - name: sebastian
+    email: sebastian@diluz.io
+dependencies:
+  - name: app-template
+    repository: https://bjw-s-labs.github.io/helm-charts
+    version: 5.4.0
+  - name: app-template
+    repository: https://bjw-s-labs.github.io/helm-charts
+    version: 5.4.0
+    alias: seaweedfs
