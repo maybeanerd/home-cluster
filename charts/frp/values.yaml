@@ -1,6 +1,6 @@
 image:
   repository: ghcr.io/fatedier/frpc
-  tag: v0.72.1
+  tag: v0.73.0
 
 authToken: 'TODOCHANGEME'
 serverAddr: 'frp.diluz.io'
