@@ -1,7 +1,7 @@
 apiVersion: v2
 name: matrix
 description: A Matrix Helm chart for Kubernetes using ESS Community
-version: 0.1.52
+version: 0.1.53
 maintainers:
   - name: sebastian
     email: sebastian@diluz.io
@@ -11,9 +11,9 @@ dependencies:
     version: 26.12.4
   - name: app-template
     repository: https://bjw-s-labs.github.io/helm-charts
-    version: 5.4.0
+    version: 5.5.2
     alias: whatsappbridge
   - name: app-template
     repository: https://bjw-s-labs.github.io/helm-charts
-    version: 5.4.0
+    version: 5.5.2
     alias: signalbridge
